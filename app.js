@@ -1,5 +1,5 @@
 import { packagesByCity } from "./data.js";
-import { addToCart, checkoutCart, filterPackages, parseBudget, removeFromCart, summarizeCart } from "./travel-logic.js";
+import { addToCart, changeQuantity, checkoutCart, filterPackages, parseBudget, removeFromCart, summarizeCart } from "./travel-logic.js";
 
 const find = (selector) => document.querySelector(selector);
 const rupiah = new Intl.NumberFormat("id-ID");
@@ -75,14 +75,30 @@ function renderResults() {
   results.replaceChildren(...packages.map(renderPackage));
 }
 
-function renderCartLine({ item, quantity }, removable) {
+function renderCartLine({ item, quantity }, editable) {
   const line = cartLineTemplate.content.firstElementChild.cloneNode(true);
   line.querySelector(".line-name").textContent = item.name;
-  line.querySelector(".line-detail").textContent = `${quantity} × ${formatPrice(item.price)}`;
+  line.querySelector(".line-detail").textContent = editable
+    ? `${formatPrice(item.price)} per paket`
+    : `${quantity} paket × ${formatPrice(item.price)}`;
   line.querySelector(".line-total").textContent = formatPrice(item.price * quantity);
 
-  const removeButton = line.querySelector(".remove-button");
-  if (removable) {
+  const controls = line.querySelector(".line-controls");
+  if (editable) {
+    line.dataset.id = item.id;
+    controls.querySelector(".stepper").setAttribute("aria-label", `Jumlah ${item.name}`);
+    controls.querySelector(".line-quantity").textContent = `${quantity} paket`;
+
+    const decreaseButton = controls.querySelector(".decrease-button");
+    decreaseButton.disabled = quantity === 1;
+    decreaseButton.setAttribute("aria-label", `Kurangi ${item.name}`);
+    decreaseButton.addEventListener("click", () => updateQuantity(item, -1));
+
+    const increaseButton = controls.querySelector(".increase-button");
+    increaseButton.setAttribute("aria-label", `Tambah ${item.name}`);
+    increaseButton.addEventListener("click", () => updateQuantity(item, 1));
+
+    const removeButton = controls.querySelector(".remove-button");
     removeButton.setAttribute("aria-label", `Hapus ${item.name}`);
     removeButton.addEventListener("click", () => {
       const index = cart.findIndex((entry) => entry.item.id === item.id);
@@ -92,9 +108,18 @@ function renderCartLine({ item, quantity }, removable) {
       (remaining[Math.min(index, remaining.length - 1)] ?? find(".top-cart")).focus();
     });
   } else {
-    removeButton.remove();
+    controls.remove();
   }
   return line;
+}
+
+function updateQuantity(item, delta) {
+  cart = changeQuantity(cart, item.id, delta);
+  const { quantity } = cart.find((entry) => entry.item.id === item.id);
+  renderCart(`${item.name}: ${quantity} paket.`);
+  const line = cartItems.querySelector(`[data-id="${item.id}"]`);
+  const button = line.querySelector(delta < 0 ? ".decrease-button" : ".increase-button");
+  (button.disabled ? line.querySelector(".increase-button") : button).focus();
 }
 
 function renderCart(message = "") {

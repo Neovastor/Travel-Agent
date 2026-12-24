@@ -39,6 +39,12 @@ export function addToCart(cart, travelPackage) {
   return [...cart, { item: travelPackage, quantity: 1 }];
 }
 
+export function changeQuantity(cart, id, delta) {
+  return cart.map((line) => (
+    line.item.id === id ? { ...line, quantity: Math.max(1, line.quantity + delta) } : line
+  ));
+}
+
 export function removeFromCart(cart, id) {
   return cart.filter(({ item }) => item.id !== id);
 }
