@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { packagesByCity } from "../data.js";
 import {
-  addToCart, checkoutCart, filterPackages, parseBudget, removeFromCart, summarizeCart,
+  addToCart, changeQuantity, checkoutCart, filterPackages, parseBudget, removeFromCart, summarizeCart,
 } from "../travel-logic.js";
 
 const [jakarta, dufan] = packagesByCity.Jakarta;
@@ -78,6 +78,24 @@ test("cart adds packages, combines duplicates, and totals their quantities", () 
   assert.equal(initial[0].quantity, 1);
   assert.deepEqual(cart, [{ item: jakarta, quantity: 2 }, { item: dufan, quantity: 1 }]);
   assert.deepEqual(summarizeCart(cart), { count: 3, total: 2_000_000 });
+});
+
+test("quantity steps up and down on the selected line only", () => {
+  const initial = addToCart(addToCart([], jakarta), bandung);
+  const raised = changeQuantity(initial, jakarta.id, 1);
+  assert.deepEqual(raised, [{ item: jakarta, quantity: 2 }, { item: bandung, quantity: 1 }]);
+  assert.deepEqual(summarizeCart(raised), { count: 3, total: 1_500_000 });
+  assert.equal(initial[0].quantity, 1);
+
+  const lowered = changeQuantity(raised, jakarta.id, -1);
+  assert.deepEqual(lowered, initial);
+  assert.deepEqual(summarizeCart(lowered), { count: 2, total: 1_000_000 });
+});
+
+test("decreasing never drops below one package and unknown ids change nothing", () => {
+  const cart = addToCart([], jakarta);
+  assert.deepEqual(changeQuantity(cart, jakarta.id, -1), cart);
+  assert.deepEqual(changeQuantity(cart, "unknown", 1), cart);
 });
 
 test("remove drops the selected line and leaves other packages in the cart", () => {

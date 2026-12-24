@@ -112,8 +112,16 @@
   </template>
   <template id="cart-line-template">
     <li>
-      <div><strong class="line-name"></strong><span class="line-detail"></span></div>
-      <div><strong class="line-total"></strong><button class="remove-button" type="button">Hapus</button></div>
+      <div class="line-info"><strong class="line-name"></strong><span class="line-detail"></span></div>
+      <strong class="line-total"></strong>
+      <div class="line-controls">
+        <div class="stepper" role="group">
+          <button class="decrease-button" type="button">−</button>
+          <span class="line-quantity"></span>
+          <button class="increase-button" type="button">+</button>
+        </div>
+        <button class="remove-button" type="button">Hapus</button>
+      </div>
     </li>
   </template>
 </body>
