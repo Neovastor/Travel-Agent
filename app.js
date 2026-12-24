@@ -224,7 +224,7 @@ cartBar.querySelector("a").addEventListener("click", () => {
 });
 new IntersectionObserver(([entry]) => {
   cartBar.classList.toggle("is-cart-visible", entry.isIntersecting);
-}).observe(cartPanel);
+}, { rootMargin: "0px 0px -25% 0px" }).observe(cartPanel);
 receipt.addEventListener("close", () => {
   (lastAddButton?.isConnected ? lastAddButton : find(".top-cart")).focus();
 });
