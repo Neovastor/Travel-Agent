@@ -31,7 +31,7 @@
     <form id="filters" class="filters">
       <div class="field">
         <label for="budget-input">Anggaran maksimal</label>
-        <div class="budget-input"><span aria-hidden="true">Rp</span><input id="budget-input" name="budget" type="text" inputmode="numeric" placeholder="Tanpa batas"></div>
+        <div class="budget-input"><span aria-hidden="true">Rp</span><input id="budget-input" name="budget" type="text" placeholder="Tanpa batas"></div>
         <div class="budget-presets" aria-label="Pilihan anggaran">
           <button type="button" data-budget="500000" aria-pressed="false">Rp 500.000</button>
           <button type="button" data-budget="1000000" aria-pressed="false">Rp 1.000.000</button>
@@ -46,9 +46,9 @@
       <fieldset>
         <legend>Bintang hotel</legend>
         <div class="star-options">
-          <label><input type="checkbox" name="stars" value="3"> <span aria-hidden="true">★</span> 3</label>
-          <label><input type="checkbox" name="stars" value="4"> <span aria-hidden="true">★</span> 4</label>
-          <label><input type="checkbox" name="stars" value="5"> <span aria-hidden="true">★</span> 5</label>
+          <label><input type="checkbox" name="stars" value="3" aria-label="3 bintang"> <span aria-hidden="true">★</span> 3</label>
+          <label><input type="checkbox" name="stars" value="4" aria-label="4 bintang"> <span aria-hidden="true">★</span> 4</label>
+          <label><input type="checkbox" name="stars" value="5" aria-label="5 bintang"> <span aria-hidden="true">★</span> 5</label>
         </div>
       </fieldset>
       <button class="reset" type="reset">Reset filter</button>
@@ -95,10 +95,10 @@
 
   <footer class="wrap footer"><strong>TravelAgent</strong><span>Jakarta &amp; Bandung · Paket 1 hari 1 malam</span></footer>
 
-  <dialog id="receipt" class="receipt" aria-labelledby="receipt-title">
+  <dialog id="receipt" class="receipt" aria-labelledby="receipt-title" aria-describedby="receipt-description">
     <div class="receipt-check" aria-hidden="true">✓</div>
     <h2 id="receipt-title">Pemesanan berhasil!</h2>
-    <p>Simulasi selesai. Tidak ada pembayaran yang ditagihkan.</p>
+    <p id="receipt-description">Simulasi selesai. Tidak ada pembayaran yang ditagihkan.</p>
     <ul id="receipt-items" class="cart-items"></ul>
     <div class="cart-total"><span>Total pemesanan</span><strong id="receipt-total"></strong></div>
     <form method="dialog"><button class="checkout-button" autofocus>Kembali ke paket <span aria-hidden="true">→</span></button></form>

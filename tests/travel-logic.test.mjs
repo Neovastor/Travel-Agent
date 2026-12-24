@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { packagesByCity } from "../data.js";
 import {
-  addToCart, changeQuantity, checkoutCart, filterPackages, parseBudget, removeFromCart, summarizeCart,
+  addToCart, changeQuantity, checkoutCart, filterPackages, formatBudgetInput, parseBudget, removeFromCart, summarizeCart,
 } from "../travel-logic.js";
 
 const [jakarta, dufan] = packagesByCity.Jakarta;
@@ -15,11 +15,50 @@ function matches(filters) {
 test("parses Indonesian budget inputs with periods, spaces or a rupiah prefix", () => {
   assert.equal(parseBudget("500.000"), 500_000);
   assert.equal(parseBudget("1.000.000"), 1_000_000);
+  assert.equal(parseBudget("1.500.000"), 1_500_000);
   assert.equal(parseBudget("1 000 000"), 1_000_000);
   assert.equal(parseBudget("Rp 500.000"), 500_000);
   assert.equal(parseBudget("rp500000"), 500_000);
   assert.equal(parseBudget("500000"), 500_000);
+  assert.equal(parseBudget("1000000"), 1_000_000);
+  assert.equal(parseBudget("Rp 1.000.000"), 1_000_000);
   assert.equal(parseBudget("0"), 0);
+});
+
+test("parses whole-rupiah amounts written in Indonesian shorthand", () => {
+  for (const [input, budget] of [
+    ["1jt", 1_000_000],
+    ["1.5jt", 1_500_000],
+    ["1,5jt", 1_500_000],
+    ["0.500jt", 500_000],
+    ["0.5jt", 500_000],
+    ["1 juta", 1_000_000],
+    ["500rb", 500_000],
+    ["500 ribu", 500_000],
+    ["500k", 500_000],
+    ["1.500 rb", 1_500_000],
+    ["1.500rb", 1_500_000],
+    ["1.000k", 1_000_000],
+    ["1.500,5rb", 1_500_500],
+    ["Rp 1jt", 1_000_000],
+    ["  1 JT  ", 1_000_000],
+    ["1,001rb", 1_001],
+  ]) {
+    assert.equal(parseBudget(input), budget, input);
+  }
+});
+
+test("formats budget amounts like the presets without repeating the rupiah prefix", () => {
+  assert.equal(formatBudgetInput(500_000), "500.000");
+  assert.equal(formatBudgetInput(1_000_000), "1.000.000");
+  assert.equal(formatBudgetInput(1_500_000), "1.500.000");
+  assert.equal(formatBudgetInput(0), "0");
+});
+
+test("accepts unambiguous comma grouping without changing Indonesian decimal parsing", () => {
+  assert.equal(parseBudget("1,000,000"), 1_000_000);
+  assert.equal(parseBudget("500,000"), 500);
+  assert.ok(Number.isNaN(parseBudget("1,00,000")));
 });
 
 test("accepts zero comma decimals on whole-rupiah budgets", () => {
@@ -35,7 +74,7 @@ test("blank budget input means no maximum", () => {
 });
 
 test("rejects invalid, negative, fractional and unsafe budgets", () => {
-  for (const input of ["Rp", "banyak", "500rb", "-1", "500.50", "500,50", "1 00", "1e6", "9007199254740992"]) {
+  for (const input of ["Rp", "banyak", "abc", "-1", "-500", "jt", "1.500.00", "500.50", "500,50", "1 00", "1e6", "9007199254740992", "0,0001rb", "9007199255jt"]) {
     assert.ok(Number.isNaN(parseBudget(input)), input);
   }
 });
@@ -52,6 +91,15 @@ test("budget includes packages at or below the limit in every city", () => {
 
 test("destination matching ignores surrounding whitespace and case", () => {
   assert.deepEqual(matches({ destination: " bAnDunG " }), [bandung, transStudio, gunungPutri]);
+});
+
+test("destination prefixes match packages without an unavailable warning", () => {
+  for (const destination of ["B", "Ba", "Ban", "Band", "Bandu", "Bandun", "Bandung", " bAn "]) {
+    assert.deepEqual(filterPackages(packagesByCity, { destination }), {
+      packages: [bandung, transStudio, gunungPutri], unavailableDestination: false,
+    }, destination);
+  }
+  assert.deepEqual(matches({ destination: "Ban", budget: 1_000_000, stars: [4] }), [transStudio]);
 });
 
 test("budget and destination both apply when present", () => {

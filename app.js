@@ -1,5 +1,5 @@
 import { packagesByCity } from "./data.js";
-import { addToCart, changeQuantity, checkoutCart, filterPackages, parseBudget, removeFromCart, summarizeCart } from "./travel-logic.js";
+import { addToCart, changeQuantity, checkoutCart, filterPackages, formatBudgetInput, parseBudget, removeFromCart, summarizeCart } from "./travel-logic.js";
 
 const find = (selector) => document.querySelector(selector);
 const rupiah = new Intl.NumberFormat("id-ID");
@@ -13,11 +13,11 @@ const destinationAlert = find("#destination-alert");
 const budgetPresets = [...filters.querySelectorAll("[data-budget]")];
 const results = find("#results");
 const packageTemplate = find("#package-template");
+const cartSection = find("#keranjang");
 const cartItems = find("#cart-items");
 const cartLineTemplate = find("#cart-line-template");
 const checkoutButton = find("#checkout-button");
 const receipt = find("#receipt");
-const cartPanel = find("#keranjang");
 const cartBar = find("#cart-bar");
 const CONFIRMATION_MS = 4000;
 const cities = Object.keys(packagesByCity);
@@ -105,9 +105,9 @@ function expireConfirmation() {
 }
 
 function highlightCart() {
-  cartPanel.classList.remove("is-highlighted");
-  void cartPanel.offsetWidth;
-  cartPanel.classList.add("is-highlighted");
+  cartSection.classList.remove("is-highlighted");
+  void cartSection.offsetWidth;
+  cartSection.classList.add("is-highlighted");
 }
 
 function renderResults() {
@@ -164,7 +164,7 @@ function renderCartLine({ item, quantity }, editable) {
       cart = removeFromCart(cart, item.id);
       renderCart(`${item.name} dihapus dari keranjang.`);
       const remaining = cartItems.querySelectorAll(".remove-button");
-      (remaining[Math.min(index, remaining.length - 1)] ?? find(".top-cart")).focus();
+      (remaining[Math.min(index, remaining.length - 1)] ?? cartSection).focus();
     });
   } else {
     controls.remove();
@@ -200,9 +200,17 @@ function renderCart(message = "", added) {
 filters.addEventListener("input", renderResults);
 filters.addEventListener("submit", (event) => event.preventDefault());
 filters.addEventListener("reset", () => setTimeout(renderResults, 0));
+function normalizeBudgetInput() {
+  const budget = parseBudget(budgetInput.value);
+  if (budget !== null && !Number.isNaN(budget)) {
+    budgetInput.value = formatBudgetInput(budget);
+  }
+}
+budgetInput.addEventListener("change", normalizeBudgetInput);
+budgetInput.addEventListener("blur", normalizeBudgetInput);
 for (const preset of budgetPresets) {
   preset.addEventListener("click", () => {
-    budgetInput.value = preset.dataset.budget;
+    budgetInput.value = formatBudgetInput(Number(preset.dataset.budget));
     renderResults();
   });
 }
@@ -224,9 +232,9 @@ cartBar.querySelector("a").addEventListener("click", () => {
 });
 new IntersectionObserver(([entry]) => {
   cartBar.classList.toggle("is-cart-visible", entry.isIntersecting);
-}, { rootMargin: "0px 0px -25% 0px" }).observe(cartPanel);
+}, { rootMargin: "0px 0px -25% 0px" }).observe(cartSection);
 receipt.addEventListener("close", () => {
-  (lastAddButton?.isConnected ? lastAddButton : find(".top-cart")).focus();
+  (lastAddButton?.isConnected ? lastAddButton : results.querySelector(".add-button") ?? find(".reset")).focus();
 });
 
 renderResults();
