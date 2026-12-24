@@ -1,3 +1,16 @@
+export function parseBudget(value) {
+  const input = value.trim();
+  if (!input) return null;
+
+  const amount = input.replace(/^rp\p{Zs}*/iu, "");
+  if (!/^(?:[0-9]+|[0-9]{1,3}(?:\.[0-9]{3})+|[0-9]{1,3}(?:\p{Zs}+[0-9]{3})+)$/u.test(amount)) {
+    return NaN;
+  }
+
+  const budget = Number(amount.replace(/[.\p{Zs}]/gu, ""));
+  return Number.isSafeInteger(budget) ? budget : NaN;
+}
+
 export function filterPackages(packagesByCity, { destination = "", budget = null, stars = [] } = {}) {
   const destinations = Object.keys(packagesByCity);
   const query = destination.trim().toLowerCase();

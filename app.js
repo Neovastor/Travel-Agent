@@ -1,12 +1,12 @@
 import { packagesByCity } from "./data.js";
-import { addToCart, checkoutCart, filterPackages, removeFromCart, summarizeCart } from "./travel-logic.js";
+import { addToCart, checkoutCart, filterPackages, parseBudget, removeFromCart, summarizeCart } from "./travel-logic.js";
 
 const find = (selector) => document.querySelector(selector);
 const rupiah = new Intl.NumberFormat("id-ID");
 const formatPrice = (price) => `Rp ${rupiah.format(price)}`;
 
 const filters = find("#filters");
-const budgetInput = find("#budget");
+const budgetInput = find("#budget-input");
 const destinationInput = find("#destination");
 const budgetError = find("#budget-error");
 const destinationAlert = find("#destination-alert");
@@ -52,8 +52,8 @@ function renderPackage(item) {
 }
 
 function renderResults() {
-  const invalidBudget = !budgetInput.validity.valid;
-  const budget = budgetInput.value === "" ? null : budgetInput.valueAsNumber;
+  const budget = parseBudget(budgetInput.value);
+  const invalidBudget = Number.isNaN(budget);
   const destination = destinationInput.value;
   const stars = new FormData(filters).getAll("stars").map(Number);
   const search = filterPackages(packagesByCity, { destination, budget, stars });

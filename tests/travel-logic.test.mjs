@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { packagesByCity } from "../data.js";
 import {
-  addToCart, checkoutCart, filterPackages, removeFromCart, summarizeCart,
+  addToCart, checkoutCart, filterPackages, parseBudget, removeFromCart, summarizeCart,
 } from "../travel-logic.js";
 
 const [jakarta, dufan] = packagesByCity.Jakarta;
@@ -11,6 +11,27 @@ const [bandung, transStudio, gunungPutri] = packagesByCity.Bandung;
 function matches(filters) {
   return filterPackages(packagesByCity, filters).packages;
 }
+
+test("parses Indonesian budget inputs with periods, spaces or a rupiah prefix", () => {
+  assert.equal(parseBudget("500.000"), 500_000);
+  assert.equal(parseBudget("1.000.000"), 1_000_000);
+  assert.equal(parseBudget("1 000 000"), 1_000_000);
+  assert.equal(parseBudget("Rp 500.000"), 500_000);
+  assert.equal(parseBudget("rp500000"), 500_000);
+  assert.equal(parseBudget("500000"), 500_000);
+  assert.equal(parseBudget("0"), 0);
+});
+
+test("blank budget input means no maximum", () => {
+  assert.equal(parseBudget(""), null);
+  assert.equal(parseBudget("  "), null);
+});
+
+test("rejects invalid, negative, fractional and unsafe budgets", () => {
+  for (const input of ["Rp", "banyak", "500rb", "-1", "500.50", "500,50", "1 00", "1e6", "9007199254740992"]) {
+    assert.ok(Number.isNaN(parseBudget(input)), input);
+  }
+});
 
 test("shows all six packages without filters", () => {
   assert.deepEqual(matches(), Object.values(packagesByCity).flat());
