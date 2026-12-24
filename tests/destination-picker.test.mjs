@@ -58,6 +58,19 @@ test("arrow keys move focus, Escape keeps the text, and Enter chooses the active
   assert.equal(input.attributes.get("aria-expanded"), "false");
 });
 
+test("returning to text navigation clears the active option without choosing it", () => {
+  const { input, key, options, selections } = picker("Jakarta");
+  for (const movement of ["ArrowLeft", "ArrowRight", "Home", "End"]) {
+    key("ArrowDown");
+    assert.equal(input.attributes.get("aria-activedescendant"), options[1].id);
+    assert.equal(key(movement), true, movement);
+    assert.equal(input.attributes.has("aria-activedescendant"), false, movement);
+    assert.equal(key("Enter"), true, movement);
+    assert.equal(input.value, "Jakarta", movement);
+  }
+  assert.deepEqual(selections, []);
+});
+
 test("empty, partial and invalid text all leave city choices available without committing", () => {
   const { input, list, close, options, selections } = picker("");
   for (const value of ["", " bAn ", "Bali"]) {

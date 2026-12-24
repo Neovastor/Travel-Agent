@@ -52,7 +52,12 @@ export function setupDestinationPicker(input, list, cities, onSelect) {
   input.addEventListener("input", open);
   input.addEventListener("blur", close);
   input.addEventListener("keydown", (event) => {
-    if (event.isComposing || event.ctrlKey || event.metaKey || event.altKey || event.shiftKey) return;
+    if (event.isComposing) return;
+    if (active >= 0 && ["ArrowLeft", "ArrowRight", "Home", "End"].includes(event.key)) {
+      highlight(-1);
+      return;
+    }
+    if (event.ctrlKey || event.metaKey || event.altKey || event.shiftKey) return;
 
     if ((event.key === "ArrowDown" || event.key === "ArrowUp") && options.length) {
       event.preventDefault();
