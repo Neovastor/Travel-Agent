@@ -12,15 +12,14 @@ export function parseBudget(value) {
 }
 
 export function filterPackages(packagesByCity, { destination = "", budget = null, stars = [] } = {}) {
-  const destinations = Object.keys(packagesByCity);
   const query = destination.trim().toLowerCase();
-  const city = destinations.find((name) => name.toLowerCase() === query);
+  const cities = Object.keys(packagesByCity).filter((name) => name.toLowerCase().startsWith(query));
 
-  if (query && !city) {
+  if (query && !cities.length) {
     return { packages: [], unavailableDestination: true };
   }
 
-  const packages = city ? packagesByCity[city] : Object.values(packagesByCity).flat();
+  const packages = cities.flatMap((city) => packagesByCity[city]);
   return {
     packages: packages.filter((item) =>
       (budget === null || item.price <= budget) &&
