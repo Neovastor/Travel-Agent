@@ -22,10 +22,14 @@ const cartItems = find("#cart-items");
 const cartLineTemplate = find("#cart-line-template");
 const checkoutButton = find("#checkout-button");
 const receipt = find("#receipt");
+const cartBar = find("#cart-bar");
+const CONFIRMATION_MS = 4000;
 const cities = Object.keys(packagesByCity);
 
 let cart = loadCart(packagesByCity);
 let lastAddButton;
+let justAdded;
+let confirmationTimer;
 
 const closeDestinationPicker = setupDestinationPicker(destinationInput, find("#destinations"), cities, renderResults);
 
@@ -45,12 +49,66 @@ function renderPackage(item) {
 
   card.querySelector(".price").textContent = formatPrice(item.price);
   const addButton = card.querySelector(".add-button");
-  addButton.setAttribute("aria-label", `Tambah ke Keranjang: ${item.name}`);
   addButton.addEventListener("click", () => {
     lastAddButton = addButton;
-    updateCart(addToCart(cart, item), `${item.name} ditambahkan ke keranjang.`);
+    updateCart(addToCart(cart, item), `${item.name} ditambahkan ke keranjang.`, item);
+    highlightCart();
   });
+  card.dataset.id = item.id;
+  card.dataset.name = item.name;
+  renderCardState(card);
   return card;
+}
+
+function quantityInCart(id) {
+  return cart.find(({ item }) => item.id === id)?.quantity ?? 0;
+}
+
+function renderCardState(card) {
+  const { id, name } = card.dataset;
+  const quantity = quantityInCart(id);
+  const added = justAdded?.id === id;
+  const label = added ? "Ditambahkan" : quantity ? "Tambah lagi" : "Tambah ke Keranjang";
+  const button = card.querySelector(".add-button");
+
+  card.classList.toggle("in-cart", quantity > 0);
+  button.classList.toggle("is-added", added);
+  button.setAttribute("aria-label", `${label}: ${name}`);
+  button.querySelector(".add-icon").textContent = added ? "✓" : "+";
+  button.querySelector(".add-label").textContent = label;
+  card.querySelector(".price-label").textContent = quantity ? `✓ ${quantity} di keranjang` : "Harga paket";
+}
+
+function renderConfirmation() {
+  const { count, total } = summarizeCart(cart);
+
+  for (const card of results.children) renderCardState(card);
+  cartBar.hidden = count === 0;
+  cartBar.classList.toggle("is-confirming", Boolean(justAdded));
+  find("#cart-bar-title").textContent = justAdded ? "Masuk keranjang" : `${count} paket di keranjang`;
+  find("#cart-bar-detail").textContent = justAdded
+    ? `${quantityInCart(justAdded.id)} × ${justAdded.name}`
+    : `Total ${formatPrice(total)}`;
+}
+
+function endConfirmation() {
+  clearTimeout(confirmationTimer);
+  justAdded = undefined;
+  renderConfirmation();
+}
+
+function expireConfirmation() {
+  if (cartBar.matches(":hover, :focus-within")) {
+    confirmationTimer = setTimeout(expireConfirmation, CONFIRMATION_MS);
+  } else {
+    endConfirmation();
+  }
+}
+
+function highlightCart() {
+  cartSection.classList.remove("is-highlighted");
+  void cartSection.offsetWidth;
+  cartSection.classList.add("is-highlighted");
 }
 
 function renderResults() {
@@ -123,13 +181,13 @@ function updateQuantity(item, delta) {
   (button.disabled ? line.querySelector(".increase-button") : button).focus();
 }
 
-function updateCart(nextCart, message) {
+function updateCart(nextCart, message, added) {
   cart = nextCart;
   saveCart(cart);
-  renderCart(message);
+  renderCart(message, added);
 }
 
-function renderCart(message = "") {
+function renderCart(message = "", added) {
   const { count, total } = summarizeCart(cart);
   find("#cart-count").textContent = count;
   find("#cart-label").textContent = `${count} paket`;
@@ -138,6 +196,11 @@ function renderCart(message = "") {
   find("#cart-total").textContent = formatPrice(total);
   checkoutButton.disabled = count === 0;
   find("#cart-status").textContent = message;
+
+  clearTimeout(confirmationTimer);
+  justAdded = added;
+  if (added) confirmationTimer = setTimeout(expireConfirmation, CONFIRMATION_MS);
+  renderConfirmation();
 }
 
 filters.addEventListener("input", renderResults);
@@ -171,6 +234,13 @@ find("#checkout-form").addEventListener("submit", (event) => {
   updateCart([]);
   receipt.showModal();
 });
+cartBar.querySelector("a").addEventListener("click", () => {
+  endConfirmation();
+  highlightCart();
+});
+new IntersectionObserver(([entry]) => {
+  cartBar.classList.toggle("is-cart-visible", entry.isIntersecting);
+}, { rootMargin: "0px 0px -25% 0px" }).observe(cartSection);
 receipt.addEventListener("close", () => {
   (lastAddButton?.isConnected ? lastAddButton : results.querySelector(".add-button") ?? find(".reset")).focus();
 });

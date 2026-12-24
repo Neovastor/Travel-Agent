@@ -72,6 +72,12 @@
         </div>
       </section>
 
+      <div id="cart-bar" class="cart-bar" hidden>
+        <span class="cart-bar-icon" aria-hidden="true">✓</span>
+        <p><strong id="cart-bar-title"></strong><span id="cart-bar-detail"></span></p>
+        <a href="#keranjang">Lihat keranjang</a>
+      </div>
+
       <aside id="keranjang" class="cart" aria-labelledby="cart-title" tabindex="-1">
         <div class="cart-heading"><h2 id="cart-title">Keranjang</h2><span id="cart-label">0 paket</span></div>
         <form id="checkout-form">
@@ -108,8 +114,8 @@
       <p class="duration"></p>
       <ul class="privileges"></ul>
       <div class="package-footer">
-        <p><span>Harga paket</span><strong class="price"></strong></p>
-        <button type="button" class="add-button"><span aria-hidden="true">+</span> Tambah ke Keranjang</button>
+        <p><span class="price-label">Harga paket</span><strong class="price"></strong></p>
+        <button type="button" class="add-button"><span class="add-icon" aria-hidden="true">+</span> <span class="add-label">Tambah ke Keranjang</span></button>
       </div>
     </article>
   </template>
