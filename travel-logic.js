@@ -2,7 +2,7 @@ export function parseBudget(value) {
   const input = value.trim();
   if (!input) return null;
 
-  const amount = input.replace(/^rp\p{Zs}*/iu, "");
+  const amount = input.replace(/^rp\p{Zs}*/iu, "").replace(/,0+$/, "");
   if (!/^(?:[0-9]+|[0-9]{1,3}(?:\.[0-9]{3})+|[0-9]{1,3}(?:\p{Zs}+[0-9]{3})+)$/u.test(amount)) {
     return NaN;
   }

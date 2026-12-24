@@ -22,6 +22,13 @@ test("parses Indonesian budget inputs with periods, spaces or a rupiah prefix", 
   assert.equal(parseBudget("0"), 0);
 });
 
+test("accepts zero comma decimals on whole-rupiah budgets", () => {
+  assert.equal(parseBudget("Rp 500.000,00"), 500_000);
+  assert.equal(parseBudget("500.000,0"), 500_000);
+  assert.ok(Number.isNaN(parseBudget("500.000,50")));
+  assert.ok(Number.isNaN(parseBudget("500000.5")));
+});
+
 test("blank budget input means no maximum", () => {
   assert.equal(parseBudget(""), null);
   assert.equal(parseBudget("  "), null);
