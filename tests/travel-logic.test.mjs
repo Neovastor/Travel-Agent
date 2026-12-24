@@ -1,0 +1,94 @@
+import assert from "node:assert/strict";
+import test from "node:test";
+import { packagesByCity } from "../data.js";
+import {
+  addToCart, checkoutCart, filterPackages, parseBudget, removeFromCart, summarizeCart,
+} from "../travel-logic.js";
+
+const [jakarta, dufan] = packagesByCity.Jakarta;
+const [bandung, transStudio, gunungPutri] = packagesByCity.Bandung;
+
+function matches(filters) {
+  return filterPackages(packagesByCity, filters).packages;
+}
+
+test("parses Indonesian budget inputs with periods, spaces or a rupiah prefix", () => {
+  assert.equal(parseBudget("500.000"), 500_000);
+  assert.equal(parseBudget("1.000.000"), 1_000_000);
+  assert.equal(parseBudget("1 000 000"), 1_000_000);
+  assert.equal(parseBudget("Rp 500.000"), 500_000);
+  assert.equal(parseBudget("rp500000"), 500_000);
+  assert.equal(parseBudget("500000"), 500_000);
+  assert.equal(parseBudget("0"), 0);
+});
+
+test("accepts zero comma decimals on whole-rupiah budgets", () => {
+  assert.equal(parseBudget("Rp 500.000,00"), 500_000);
+  assert.equal(parseBudget("500.000,0"), 500_000);
+  assert.ok(Number.isNaN(parseBudget("500.000,50")));
+  assert.ok(Number.isNaN(parseBudget("500000.5")));
+});
+
+test("blank budget input means no maximum", () => {
+  assert.equal(parseBudget(""), null);
+  assert.equal(parseBudget("  "), null);
+});
+
+test("rejects invalid, negative, fractional and unsafe budgets", () => {
+  for (const input of ["Rp", "banyak", "500rb", "-1", "500.50", "500,50", "1 00", "1e6", "9007199254740992"]) {
+    assert.ok(Number.isNaN(parseBudget(input)), input);
+  }
+});
+
+test("shows all six packages without filters", () => {
+  assert.deepEqual(matches(), Object.values(packagesByCity).flat());
+});
+
+test("budget includes packages at or below the limit in every city", () => {
+  assert.deepEqual(matches({ budget: 500_000 }), [jakarta, bandung]);
+  assert.deepEqual(matches({ budget: 499_999 }), []);
+  assert.deepEqual(matches({ budget: 0 }), []);
+});
+
+test("destination matching ignores surrounding whitespace and case", () => {
+  assert.deepEqual(matches({ destination: " bAnDunG " }), [bandung, transStudio, gunungPutri]);
+});
+
+test("budget and destination both apply when present", () => {
+  assert.deepEqual(matches({ budget: 1_000_000, destination: "Bandung" }), [bandung, transStudio]);
+});
+
+test("selected stars are alternatives and also respect the budget and destination", () => {
+  assert.deepEqual(matches({ budget: 1_000_000, destination: "Bandung", stars: [4, 5] }), [transStudio]);
+  assert.deepEqual(matches({ budget: 500_000, stars: [4] }), []);
+});
+
+test("an unlisted destination is distinct from a search with no matches", () => {
+  assert.deepEqual(filterPackages(packagesByCity, { destination: "Bali" }), {
+    packages: [], unavailableDestination: true,
+  });
+  assert.deepEqual(filterPackages(packagesByCity, { budget: 100 }), {
+    packages: [], unavailableDestination: false,
+  });
+});
+
+test("cart adds packages, combines duplicates, and totals their quantities", () => {
+  const initial = addToCart([], jakarta);
+  const cart = addToCart(addToCart(initial, jakarta), dufan);
+  assert.equal(initial[0].quantity, 1);
+  assert.deepEqual(cart, [{ item: jakarta, quantity: 2 }, { item: dufan, quantity: 1 }]);
+  assert.deepEqual(summarizeCart(cart), { count: 3, total: 2_000_000 });
+});
+
+test("remove drops the selected line and leaves other packages in the cart", () => {
+  const cart = addToCart(addToCart(addToCart([], jakarta), jakarta), bandung);
+  assert.deepEqual(removeFromCart(cart, jakarta.id), [{ item: bandung, quantity: 1 }]);
+  assert.deepEqual(removeFromCart(cart, "unknown"), cart);
+});
+
+test("checkout returns the items and total or refuses an empty cart", () => {
+  const items = addToCart([], bandung);
+  assert.deepEqual(checkoutCart(items), { items, count: 1, total: 500_000 });
+  assert.equal(checkoutCart([]), null);
+  assert.deepEqual(summarizeCart([]), { count: 0, total: 0 });
+});

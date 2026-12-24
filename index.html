@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f7f8f2">
+  <title>Travel Agent — Pilih paket liburanmu</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%23174636'/%3E%3Cpath d='m23 8-5 15-3-6-6-3z' stroke='white' fill='none' stroke-width='2'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="styles.css">
+  <script type="module" src="app.js"></script>
+</head>
+<body>
+  <header id="top" class="topbar wrap">
+    <a class="brand" href="#top" aria-label="Travel Agent, halaman utama">
+      <span class="brand-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><path d="m20 4-5.8 16-3.2-7-7-3.2L20 4ZM11 13l4-4" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+      Travel<span>Agent</span>
+    </a>
+    <a class="top-cart" href="#keranjang">Keranjang <span id="cart-count">0</span></a>
+  </header>
+
+  <main class="wrap">
+    <section class="hero" aria-labelledby="headline">
+      <div class="hero-content">
+        <p class="eyebrow"><span></span> LIBURAN 1 HARI 1 MALAM</p>
+        <h1 id="headline">Liburan pas<br>di <em>kantong.</em></h1>
+        <p>Temukan paket Jakarta dan Bandung sesuai anggaranmu. Hotel, transportasi, dan destinasi wisata sudah termasuk.</p>
+      </div>
+      <img class="hero-art" src="hero.svg" alt="" width="680" height="320">
+    </section>
+
+    <form id="filters" class="filters">
+      <div class="field">
+        <label for="budget-input">Anggaran maksimal</label>
+        <div class="budget-input"><span aria-hidden="true">Rp</span><input id="budget-input" name="budget" type="text" inputmode="numeric" placeholder="Tanpa batas"></div>
+        <div class="budget-presets" aria-label="Pilihan anggaran">
+          <button type="button" data-budget="500000" aria-pressed="false">Rp 500.000</button>
+          <button type="button" data-budget="1000000" aria-pressed="false">Rp 1.000.000</button>
+          <button type="button" data-budget="1500000" aria-pressed="false">Rp 1.500.000</button>
+        </div>
+      </div>
+      <div class="field">
+        <label for="destination">Destinasi</label>
+        <input id="destination" name="destination" type="text" list="destinations" autocomplete="off" placeholder="Semua destinasi">
+        <datalist id="destinations"></datalist>
+      </div>
+      <fieldset>
+        <legend>Bintang hotel</legend>
+        <div class="star-options">
+          <label><input type="checkbox" name="stars" value="3"> <span aria-hidden="true">★</span> 3</label>
+          <label><input type="checkbox" name="stars" value="4"> <span aria-hidden="true">★</span> 4</label>
+          <label><input type="checkbox" name="stars" value="5"> <span aria-hidden="true">★</span> 5</label>
+        </div>
+      </fieldset>
+      <button class="reset" type="reset">Reset filter</button>
+    </form>
+    <p id="budget-error" class="notice" role="alert" hidden>Masukkan anggaran dalam rupiah bulat, minimal Rp 0.</p>
+    <p id="destination-alert" class="notice" role="alert" hidden></p>
+
+    <div class="market">
+      <section aria-labelledby="results-title">
+        <div class="section-header">
+          <h2 id="results-title">Paket liburan</h2>
+          <p id="result-count" role="status"></p>
+        </div>
+        <div id="results" class="cards"></div>
+        <div id="empty-results" class="empty-results" hidden>
+          <h3>Tidak ada paket yang cocok</h3>
+          <p>Coba naikkan anggaran atau ubah filter pencarianmu.</p>
+        </div>
+      </section>
+
+      <aside id="keranjang" class="cart" aria-labelledby="cart-title">
+        <div class="cart-heading"><h2 id="cart-title">Keranjang</h2><span id="cart-label">0 paket</span></div>
+        <form id="checkout-form">
+          <div id="empty-cart" class="empty-cart">
+            <span class="bag-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><path d="M5 8h14l1 12H4L5 8Zm4 2V7a3 3 0 1 1 6 0v3" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+            <strong>Keranjang masih kosong</strong>
+            <p>Tambahkan paket pilihanmu untuk memulai.</p>
+          </div>
+          <ul id="cart-items" class="cart-items"></ul>
+          <div class="cart-total"><span>Total</span><strong id="cart-total">Rp 0</strong></div>
+          <button id="checkout-button" class="checkout-button" type="submit" disabled>Checkout <span aria-hidden="true">→</span></button>
+          <p class="demo-note">Simulasi pemesanan · Tanpa pembayaran</p>
+        </form>
+        <p id="cart-status" class="visually-hidden" role="status"></p>
+      </aside>
+    </div>
+  </main>
+
+  <footer class="wrap footer"><strong>TravelAgent</strong><span>Jakarta &amp; Bandung · Paket 1 hari 1 malam</span></footer>
+
+  <dialog id="receipt" class="receipt" aria-labelledby="receipt-title">
+    <div class="receipt-check" aria-hidden="true">✓</div>
+    <h2 id="receipt-title">Pemesanan berhasil!</h2>
+    <p>Simulasi selesai. Tidak ada pembayaran yang ditagihkan.</p>
+    <ul id="receipt-items" class="cart-items"></ul>
+    <div class="cart-total"><span>Total pemesanan</span><strong id="receipt-total"></strong></div>
+    <form method="dialog"><button class="checkout-button" autofocus>Kembali ke paket <span aria-hidden="true">→</span></button></form>
+  </dialog>
+
+  <template id="package-template">
+    <article class="package">
+      <div class="package-badges"><span class="city-badge"></span><span class="star-badge"></span></div>
+      <h3></h3>
+      <p class="duration"></p>
+      <ul class="privileges"></ul>
+      <div class="package-footer">
+        <p><span>Harga paket</span><strong class="price"></strong></p>
+        <button type="button" class="add-button"><span aria-hidden="true">+</span> Tambah ke Keranjang</button>
+      </div>
+    </article>
+  </template>
+  <template id="cart-line-template">
+    <li>
+      <div><strong class="line-name"></strong><span class="line-detail"></span></div>
+      <div><strong class="line-total"></strong><button class="remove-button" type="button">Hapus</button></div>
+    </li>
+  </template>
+</body>
+</html>

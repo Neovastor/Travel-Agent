@@ -1,5 +1,9 @@
 # Travel-Agent
 
+Jalankan aplikasi dari direktori ini dengan `python3 -m http.server 8080`, lalu buka http://localhost:8080. Checkout adalah simulasi tanpa pembayaran.
+
+Jalankan tes logika dengan `npm test` (tidak perlu memasang dependensi).
+
 Travel Agent 
 
 Input : 
