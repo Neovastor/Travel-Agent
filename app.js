@@ -1,7 +1,7 @@
 import { packagesByCity } from "./data.js";
 import {
-  addToCart, changeQuantity, checkoutCart, filterPackages, formatBudgetInput, loadCart,
-  parseBudget, removeFromCart, saveCart, summarizeCart,
+  addToCart, cartStorageKey, changeQuantity, checkoutCart, filterPackages, formatBudgetInput,
+  loadCart, parseBudget, removeFromCart, saveCart, summarizeCart,
 } from "./travel-logic.js";
 
 const find = (selector) => document.querySelector(selector);
@@ -171,6 +171,13 @@ find("#checkout-form").addEventListener("submit", (event) => {
 });
 receipt.addEventListener("close", () => {
   (lastAddButton?.isConnected ? lastAddButton : results.querySelector(".add-button") ?? find(".reset")).focus();
+});
+
+window.addEventListener("storage", (event) => {
+  if (event.key === cartStorageKey || event.key === null) {
+    cart = loadCart(packagesByCity);
+    renderCart();
+  }
 });
 
 renderResults();

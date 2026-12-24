@@ -1,5 +1,6 @@
 const rupiah = new Intl.NumberFormat("id-ID");
-const cartStorageKey = "travel-agent-cart";
+
+export const cartStorageKey = "travel-agent-cart";
 
 export function formatBudgetInput(amount) {
   return rupiah.format(amount);
