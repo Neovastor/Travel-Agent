@@ -1,9 +1,9 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { packagesByCity } from "../data.js";
-import * as travelLogic from "../travel-logic.js";
 import {
-  addToCart, changeQuantity, checkoutCart, filterPackages, formatBudgetInput, parseBudget, removeFromCart, summarizeCart,
+  addToCart, changeQuantity, checkoutCart, filterPackages, formatBudgetInput, loadCart,
+  parseBudget, removeFromCart, saveCart, summarizeCart,
 } from "../travel-logic.js";
 
 const [jakarta, dufan] = packagesByCity.Jakarta;
@@ -175,8 +175,8 @@ test("reload restores package quantities and totals after adding to the cart", (
   const environment = cartEnvironment();
   const cart = addToCart(addToCart(addToCart([], jakarta), jakarta), dufan);
 
-  travelLogic.saveCart(cart, environment);
-  const restored = travelLogic.loadCart(packagesByCity, environment);
+  saveCart(cart, environment);
+  const restored = loadCart(packagesByCity, environment);
 
   assert.deepEqual(restored, cart);
   assert.equal(restored[0].item, jakarta);
@@ -186,30 +186,30 @@ test("reload restores package quantities and totals after adding to the cart", (
 test("reload restores the remaining items after removal and an empty cart after checkout", () => {
   const environment = cartEnvironment();
   const cart = addToCart(addToCart([], jakarta), dufan);
-  travelLogic.saveCart(cart, environment);
+  saveCart(cart, environment);
   const remaining = removeFromCart(cart, jakarta.id);
-  travelLogic.saveCart(remaining, environment);
-  assert.deepEqual(travelLogic.loadCart(packagesByCity, environment), remaining);
+  saveCart(remaining, environment);
+  assert.deepEqual(loadCart(packagesByCity, environment), remaining);
 
-  travelLogic.saveCart([], environment);
-  assert.deepEqual(travelLogic.loadCart(packagesByCity, environment), []);
+  saveCart([], environment);
+  assert.deepEqual(loadCart(packagesByCity, environment), []);
   assert.equal(environment.localStorage.getItem(), null);
 });
 
 test("unavailable, empty or corrupt storage does not prevent use of the cart", () => {
   for (const value of [null, "", "{not json", "{}", "[]"]) {
-    assert.deepEqual(travelLogic.loadCart(packagesByCity, cartEnvironment(value)), []);
+    assert.deepEqual(loadCart(packagesByCity, cartEnvironment(value)), []);
   }
 
   const unavailable = {
     get localStorage() { throw new Error("Storage disabled"); },
   };
-  assert.deepEqual(travelLogic.loadCart(packagesByCity, unavailable), []);
-  assert.doesNotThrow(() => travelLogic.saveCart(addToCart([], jakarta), unavailable));
+  assert.deepEqual(loadCart(packagesByCity, unavailable), []);
+  assert.doesNotThrow(() => saveCart(addToCart([], jakarta), unavailable));
 
   const full = cartEnvironment();
   full.localStorage.setItem = () => { throw new Error("Storage quota exceeded"); };
-  assert.doesNotThrow(() => travelLogic.saveCart(addToCart([], jakarta), full));
+  assert.doesNotThrow(() => saveCart(addToCart([], jakarta), full));
 });
 
 test("reload ignores unknown packages, duplicate IDs and invalid quantities", () => {
@@ -224,5 +224,5 @@ test("reload ignores unknown packages, duplicate IDs and invalid quantities", ()
     { id: dufan.id, quantity: "2" },
     { id: dufan.id, quantity: Number.MAX_SAFE_INTEGER + 1 },
   ]));
-  assert.deepEqual(travelLogic.loadCart(packagesByCity, environment), [{ item: jakarta, quantity: 2 }]);
+  assert.deepEqual(loadCart(packagesByCity, environment), [{ item: jakarta, quantity: 2 }]);
 });
