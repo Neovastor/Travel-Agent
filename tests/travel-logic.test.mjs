@@ -1,9 +1,8 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { packagesByCity } from "../data.js";
-import * as travelLogic from "../travel-logic.js";
 import {
-  addToCart, changeQuantity, checkoutCart, filterPackages, parseBudget, removeFromCart, summarizeCart,
+  addToCart, changeQuantity, checkoutCart, filterPackages, formatBudgetInput, parseBudget, removeFromCart, summarizeCart,
 } from "../travel-logic.js";
 
 const [jakarta, dufan] = packagesByCity.Jakarta;
@@ -44,10 +43,16 @@ test("parses whole-rupiah amounts written in Indonesian shorthand", () => {
 });
 
 test("formats budget amounts like the presets without repeating the rupiah prefix", () => {
-  assert.equal(travelLogic.formatBudgetInput(500_000), "500.000");
-  assert.equal(travelLogic.formatBudgetInput(1_000_000), "1.000.000");
-  assert.equal(travelLogic.formatBudgetInput(1_500_000), "1.500.000");
-  assert.equal(travelLogic.formatBudgetInput(0), "0");
+  assert.equal(formatBudgetInput(500_000), "500.000");
+  assert.equal(formatBudgetInput(1_000_000), "1.000.000");
+  assert.equal(formatBudgetInput(1_500_000), "1.500.000");
+  assert.equal(formatBudgetInput(0), "0");
+});
+
+test("accepts unambiguous comma grouping without changing Indonesian decimal parsing", () => {
+  assert.equal(parseBudget("1,000,000"), 1_000_000);
+  assert.equal(parseBudget("500,000"), 500);
+  assert.ok(Number.isNaN(parseBudget("1,00,000")));
 });
 
 test("accepts zero comma decimals on whole-rupiah budgets", () => {

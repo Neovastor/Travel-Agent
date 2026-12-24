@@ -1,5 +1,5 @@
 import { packagesByCity } from "./data.js";
-import { addToCart, changeQuantity, checkoutCart, filterPackages, parseBudget, removeFromCart, summarizeCart } from "./travel-logic.js";
+import { addToCart, changeQuantity, checkoutCart, filterPackages, formatBudgetInput, parseBudget, removeFromCart, summarizeCart } from "./travel-logic.js";
 
 const find = (selector) => document.querySelector(selector);
 const rupiah = new Intl.NumberFormat("id-ID");
@@ -136,9 +136,17 @@ function renderCart(message = "") {
 filters.addEventListener("input", renderResults);
 filters.addEventListener("submit", (event) => event.preventDefault());
 filters.addEventListener("reset", () => setTimeout(renderResults, 0));
+function normalizeBudgetInput() {
+  const budget = parseBudget(budgetInput.value);
+  if (budget !== null && !Number.isNaN(budget)) {
+    budgetInput.value = formatBudgetInput(budget);
+  }
+}
+budgetInput.addEventListener("change", normalizeBudgetInput);
+budgetInput.addEventListener("blur", normalizeBudgetInput);
 for (const preset of budgetPresets) {
   preset.addEventListener("click", () => {
-    budgetInput.value = preset.dataset.budget;
+    budgetInput.value = formatBudgetInput(Number(preset.dataset.budget));
     renderResults();
   });
 }
