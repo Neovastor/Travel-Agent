@@ -1,4 +1,5 @@
 import { packagesByCity } from "./data.js";
+import { setupDestinationPicker } from "./destination-picker.js";
 import {
   addToCart, cartStorageKey, changeQuantity, checkoutCart, filterPackages, formatBudgetInput,
   loadCart, parseBudget, removeFromCart, saveCart, summarizeCart,
@@ -30,9 +31,7 @@ let lastAddButton;
 let justAdded;
 let confirmationTimer;
 
-for (const city of cities) {
-  find("#destinations").append(new Option(city, city));
-}
+const closeDestinationPicker = setupDestinationPicker(destinationInput, find("#destinations"), cities, renderResults);
 
 function renderPackage(item) {
   const card = packageTemplate.content.firstElementChild.cloneNode(true);
@@ -206,7 +205,10 @@ function renderCart(message = "", added) {
 
 filters.addEventListener("input", renderResults);
 filters.addEventListener("submit", (event) => event.preventDefault());
-filters.addEventListener("reset", () => setTimeout(renderResults, 0));
+filters.addEventListener("reset", () => {
+  closeDestinationPicker();
+  setTimeout(renderResults, 0);
+});
 function normalizeBudgetInput() {
   const budget = parseBudget(budgetInput.value);
   if (budget !== null && !Number.isNaN(budget)) {

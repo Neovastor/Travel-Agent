@@ -39,9 +39,12 @@
         </div>
       </div>
       <div class="field">
-        <label for="destination">Destinasi</label>
-        <input id="destination" name="destination" type="text" list="destinations" autocomplete="off" placeholder="Semua destinasi">
-        <datalist id="destinations"></datalist>
+        <label id="destination-label" for="destination">Destinasi</label>
+        <div class="destination-picker">
+          <input id="destination" name="destination" type="text" role="combobox" aria-autocomplete="none" aria-expanded="false" aria-controls="destinations" autocomplete="off" placeholder="Semua destinasi">
+          <svg class="destination-chevron" viewBox="0 0 16 16" aria-hidden="true"><path d="m4 6 4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          <ul id="destinations" class="destination-options" role="listbox" aria-labelledby="destination-label" hidden></ul>
+        </div>
       </div>
       <fieldset>
         <legend>Bintang hotel</legend>
