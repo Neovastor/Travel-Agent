@@ -131,7 +131,7 @@ find("#checkout-form").addEventListener("submit", (event) => {
   receipt.showModal();
 });
 receipt.addEventListener("close", () => {
-  (lastAddButton?.isConnected ? lastAddButton : cartSection).focus();
+  (lastAddButton?.isConnected ? lastAddButton : results.querySelector(".add-button") ?? find(".reset")).focus();
 });
 
 renderResults();
