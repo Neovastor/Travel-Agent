@@ -9,7 +9,7 @@ export function parseBudget(value) {
   if (!input) return null;
 
   const amount = input.replace(/^rp\p{Zs}*/iu, "");
-  const shorthand = /^(?:(\d{1,3}(?:\.\d{3})+)(?:,(\d+))?|(\d+)(?:[.,](\d+))?)\p{Zs}*(jt|juta|rb|ribu|k)$/iu.exec(amount);
+  const shorthand = /^(?:([1-9]\d{0,2}(?:\.\d{3})+)(?:,(\d+))?|(\d+)(?:[.,](\d+))?)\p{Zs}*(jt|juta|rb|ribu|k)$/iu.exec(amount);
   if (shorthand) {
     const [, grouped, groupedDecimals, whole, decimals, suffix] = shorthand;
     const places = /^j/i.test(suffix) ? 6 : 3;

@@ -30,6 +30,8 @@ test("parses whole-rupiah amounts written in Indonesian shorthand", () => {
     ["1jt", 1_000_000],
     ["1.5jt", 1_500_000],
     ["1,5jt", 1_500_000],
+    ["0.500jt", 500_000],
+    ["0.5jt", 500_000],
     ["1 juta", 1_000_000],
     ["500rb", 500_000],
     ["500 ribu", 500_000],
