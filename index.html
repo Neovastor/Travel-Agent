@@ -46,9 +46,9 @@
       <fieldset>
         <legend>Bintang hotel</legend>
         <div class="star-options">
-          <label><input type="checkbox" name="stars" value="3"> <span aria-hidden="true">★</span> 3</label>
-          <label><input type="checkbox" name="stars" value="4"> <span aria-hidden="true">★</span> 4</label>
-          <label><input type="checkbox" name="stars" value="5"> <span aria-hidden="true">★</span> 5</label>
+          <label><input type="checkbox" name="stars" value="3" aria-label="3 bintang"> <span aria-hidden="true">★</span> 3</label>
+          <label><input type="checkbox" name="stars" value="4" aria-label="4 bintang"> <span aria-hidden="true">★</span> 4</label>
+          <label><input type="checkbox" name="stars" value="5" aria-label="5 bintang"> <span aria-hidden="true">★</span> 5</label>
         </div>
       </fieldset>
       <button class="reset" type="reset">Reset filter</button>
@@ -69,7 +69,7 @@
         </div>
       </section>
 
-      <aside id="keranjang" class="cart" aria-labelledby="cart-title">
+      <aside id="keranjang" class="cart" aria-labelledby="cart-title" tabindex="-1">
         <div class="cart-heading"><h2 id="cart-title">Keranjang</h2><span id="cart-label">0 paket</span></div>
         <form id="checkout-form">
           <div id="empty-cart" class="empty-cart">
@@ -89,10 +89,10 @@
 
   <footer class="wrap footer"><strong>TravelAgent</strong><span>Jakarta &amp; Bandung · Paket 1 hari 1 malam</span></footer>
 
-  <dialog id="receipt" class="receipt" aria-labelledby="receipt-title">
+  <dialog id="receipt" class="receipt" aria-labelledby="receipt-title" aria-describedby="receipt-description">
     <div class="receipt-check" aria-hidden="true">✓</div>
     <h2 id="receipt-title">Pemesanan berhasil!</h2>
-    <p>Simulasi selesai. Tidak ada pembayaran yang ditagihkan.</p>
+    <p id="receipt-description">Simulasi selesai. Tidak ada pembayaran yang ditagihkan.</p>
     <ul id="receipt-items" class="cart-items"></ul>
     <div class="cart-total"><span>Total pemesanan</span><strong id="receipt-total"></strong></div>
     <form method="dialog"><button class="checkout-button" autofocus>Kembali ke paket <span aria-hidden="true">→</span></button></form>

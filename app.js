@@ -13,6 +13,7 @@ const destinationAlert = find("#destination-alert");
 const budgetPresets = [...filters.querySelectorAll("[data-budget]")];
 const results = find("#results");
 const packageTemplate = find("#package-template");
+const cartSection = find("#keranjang");
 const cartItems = find("#cart-items");
 const cartLineTemplate = find("#cart-line-template");
 const checkoutButton = find("#checkout-button");
@@ -89,7 +90,7 @@ function renderCartLine({ item, quantity }, removable) {
       cart = removeFromCart(cart, item.id);
       renderCart(`${item.name} dihapus dari keranjang.`);
       const remaining = cartItems.querySelectorAll(".remove-button");
-      (remaining[Math.min(index, remaining.length - 1)] ?? find(".top-cart")).focus();
+      (remaining[Math.min(index, remaining.length - 1)] ?? cartSection).focus();
     });
   } else {
     removeButton.remove();
@@ -130,7 +131,7 @@ find("#checkout-form").addEventListener("submit", (event) => {
   receipt.showModal();
 });
 receipt.addEventListener("close", () => {
-  (lastAddButton?.isConnected ? lastAddButton : find(".top-cart")).focus();
+  (lastAddButton?.isConnected ? lastAddButton : cartSection).focus();
 });
 
 renderResults();
