@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 320" fill="none">
+  <defs>
+    <linearGradient id="sky" x1="0" x2="680" y1="0" y2="0" gradientUnits="userSpaceOnUse">
+      <stop offset=".07" stop-color="#174636"/>
+      <stop offset="1" stop-color="#315f48"/>
+    </linearGradient>
+    <linearGradient id="fade" x1="0" x2="256" y1="0" y2="0" gradientUnits="userSpaceOnUse">
+      <stop offset=".15" stop-color="#174636"/>
+      <stop offset="1" stop-color="#174636" stop-opacity="0"/>
+    </linearGradient>
+  </defs>
+  <path fill="url(#sky)" d="M0 0h680v320H0z"/>
+  <circle cx="476" cy="114" r="77" fill="#e7bd74"/>
+  <path d="M401 99h130m-110 15h131m-112 15h109" stroke="#f7d894" stroke-width="1" opacity=".64"/>
+  <path d="M112 304 321 125l76 72 46-38 61 57L680 89v231H112Z" fill="#78a083"/>
+  <path d="m223 233 98-108 76 72-39-15-23 6-17-13-26 21-22 2Zm296-29L680 89v54l-46 3-25 31-29-3Z" fill="#9bb393"/>
+  <path d="m107 320 175-112 73 53 135-55 61 27 129-62v149H107Z" fill="#4b795d"/>
+  <path d="m204 320 133-53 132 25 93-41 118 8v61H204Z" fill="#315e48"/>
+  <path stroke="#a2bb96" stroke-linecap="round" stroke-dasharray="4 8" stroke-width="2" d="M250 253c51-34 57-134 132-160 68-23 128 32 225-47" opacity=".85"/>
+  <path d="m609 33 20-8-9 19-3-8-8-3Z" fill="#eff4ce"/>
+  <path fill="#214d3b" d="m540 313 15-22h-8l13-20h-7l16-24 16 24h-7l13 20h-8l15 22Zm51 7 19-27h-9l16-23h-8l19-29 19 29h-8l16 23h-9l19 27Z"/>
+  <path fill="#183f32" d="m649 320 13-24h-8l15-22h-7l18-28v74Z"/>
+  <path fill="url(#fade)" d="M0 0h256v320H0z"/>
+</svg>

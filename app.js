@@ -1,0 +1,137 @@
+import { packagesByCity } from "./data.js";
+import { addToCart, checkoutCart, filterPackages, removeFromCart, summarizeCart } from "./travel-logic.js";
+
+const find = (selector) => document.querySelector(selector);
+const rupiah = new Intl.NumberFormat("id-ID");
+const formatPrice = (price) => `Rp ${rupiah.format(price)}`;
+
+const filters = find("#filters");
+const budgetInput = find("#budget");
+const destinationInput = find("#destination");
+const budgetError = find("#budget-error");
+const destinationAlert = find("#destination-alert");
+const budgetPresets = [...filters.querySelectorAll("[data-budget]")];
+const results = find("#results");
+const packageTemplate = find("#package-template");
+const cartItems = find("#cart-items");
+const cartLineTemplate = find("#cart-line-template");
+const checkoutButton = find("#checkout-button");
+const receipt = find("#receipt");
+const cities = Object.keys(packagesByCity);
+
+let cart = [];
+let lastAddButton;
+
+for (const city of cities) {
+  find("#destinations").append(new Option(city, city));
+}
+
+function renderPackage(item) {
+  const card = packageTemplate.content.firstElementChild.cloneNode(true);
+  card.dataset.city = item.city;
+  card.querySelector(".city-badge").textContent = item.city;
+  card.querySelector(".star-badge").textContent = `★ Bintang ${item.stars}`;
+  card.querySelector("h3").textContent = item.name;
+  card.querySelector(".duration").textContent = item.duration;
+
+  for (const privilege of item.privileges) {
+    const line = document.createElement("li");
+    line.textContent = privilege;
+    card.querySelector(".privileges").append(line);
+  }
+
+  card.querySelector(".price").textContent = formatPrice(item.price);
+  const addButton = card.querySelector(".add-button");
+  addButton.setAttribute("aria-label", `Tambah ke Keranjang: ${item.name}`);
+  addButton.addEventListener("click", () => {
+    cart = addToCart(cart, item);
+    lastAddButton = addButton;
+    renderCart(`${item.name} ditambahkan ke keranjang.`);
+  });
+  return card;
+}
+
+function renderResults() {
+  const invalidBudget = !budgetInput.validity.valid;
+  const budget = budgetInput.value === "" ? null : budgetInput.valueAsNumber;
+  const destination = destinationInput.value;
+  const stars = new FormData(filters).getAll("stars").map(Number);
+  const search = filterPackages(packagesByCity, { destination, budget, stars });
+  const packages = invalidBudget ? [] : search.packages;
+
+  budgetError.hidden = !invalidBudget;
+  budgetInput.setAttribute("aria-invalid", String(invalidBudget));
+  budgetInput.setAttribute("aria-describedby", "budget-error");
+  for (const preset of budgetPresets) {
+    preset.setAttribute("aria-pressed", String(!invalidBudget && Number(preset.dataset.budget) === budget));
+  }
+
+  destinationAlert.hidden = !search.unavailableDestination;
+  destinationAlert.textContent = search.unavailableDestination
+    ? `Destinasi “${destination.trim()}” belum tersedia. Coba ${cities.join(" atau ")}.`
+    : "";
+  find("#result-count").textContent = `${packages.length} paket tersedia`;
+  find("#empty-results").hidden = packages.length > 0 || search.unavailableDestination || invalidBudget;
+  results.replaceChildren(...packages.map(renderPackage));
+}
+
+function renderCartLine({ item, quantity }, removable) {
+  const line = cartLineTemplate.content.firstElementChild.cloneNode(true);
+  line.querySelector(".line-name").textContent = item.name;
+  line.querySelector(".line-detail").textContent = `${quantity} × ${formatPrice(item.price)}`;
+  line.querySelector(".line-total").textContent = formatPrice(item.price * quantity);
+
+  const removeButton = line.querySelector(".remove-button");
+  if (removable) {
+    removeButton.setAttribute("aria-label", `Hapus ${item.name}`);
+    removeButton.addEventListener("click", () => {
+      const index = cart.findIndex((entry) => entry.item.id === item.id);
+      cart = removeFromCart(cart, item.id);
+      renderCart(`${item.name} dihapus dari keranjang.`);
+      const remaining = cartItems.querySelectorAll(".remove-button");
+      (remaining[Math.min(index, remaining.length - 1)] ?? find(".top-cart")).focus();
+    });
+  } else {
+    removeButton.remove();
+  }
+  return line;
+}
+
+function renderCart(message = "") {
+  const { count, total } = summarizeCart(cart);
+  find("#cart-count").textContent = count;
+  find("#cart-label").textContent = `${count} paket`;
+  find("#empty-cart").hidden = count > 0;
+  cartItems.replaceChildren(...cart.map((line) => renderCartLine(line, true)));
+  find("#cart-total").textContent = formatPrice(total);
+  checkoutButton.disabled = count === 0;
+  find("#cart-status").textContent = message;
+}
+
+filters.addEventListener("input", renderResults);
+filters.addEventListener("submit", (event) => event.preventDefault());
+filters.addEventListener("reset", () => setTimeout(renderResults, 0));
+for (const preset of budgetPresets) {
+  preset.addEventListener("click", () => {
+    budgetInput.value = preset.dataset.budget;
+    renderResults();
+  });
+}
+
+find("#checkout-form").addEventListener("submit", (event) => {
+  event.preventDefault();
+  const order = checkoutCart(cart);
+  if (!order) return;
+
+  find("#receipt-items").replaceChildren(...order.items.map((line) => renderCartLine(line, false)));
+  find("#receipt-total").textContent = formatPrice(order.total);
+  cart = [];
+  renderCart();
+  receipt.showModal();
+});
+receipt.addEventListener("close", () => {
+  (lastAddButton?.isConnected ? lastAddButton : find(".top-cart")).focus();
+});
+
+renderResults();
+renderCart();
