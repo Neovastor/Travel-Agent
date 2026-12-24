@@ -54,6 +54,15 @@ test("destination matching ignores surrounding whitespace and case", () => {
   assert.deepEqual(matches({ destination: " bAnDunG " }), [bandung, transStudio, gunungPutri]);
 });
 
+test("destination prefixes match packages without an unavailable warning", () => {
+  for (const destination of ["B", "Ba", "Ban", "Band", "Bandu", "Bandun", "Bandung", " bAn "]) {
+    assert.deepEqual(filterPackages(packagesByCity, { destination }), {
+      packages: [bandung, transStudio, gunungPutri], unavailableDestination: false,
+    }, destination);
+  }
+  assert.deepEqual(matches({ destination: "Ban", budget: 1_000_000, stars: [4] }), [transStudio]);
+});
+
 test("budget and destination both apply when present", () => {
   assert.deepEqual(matches({ budget: 1_000_000, destination: "Bandung" }), [bandung, transStudio]);
 });
