@@ -1,5 +1,7 @@
 const rupiah = new Intl.NumberFormat("id-ID");
 
+export const cartStorageKey = "travel-agent-cart";
+
 export function formatBudgetInput(amount) {
   return rupiah.format(amount);
 }
@@ -82,4 +84,39 @@ export function summarizeCart(cart) {
 export function checkoutCart(cart) {
   if (!cart.length) return null;
   return { items: cart, ...summarizeCart(cart) };
+}
+
+export function loadCart(packagesByCity, environment = globalThis) {
+  let saved;
+  try {
+    saved = JSON.parse(environment.localStorage.getItem(cartStorageKey));
+  } catch {
+    return [];
+  }
+  if (!Array.isArray(saved)) return [];
+
+  const packages = new Map(Object.values(packagesByCity).flat().map((item) => [item.id, item]));
+  const cart = [];
+  for (const line of saved) {
+    const item = packages.get(line?.id);
+    const quantity = line?.quantity;
+    if (!item || !Number.isSafeInteger(quantity) || quantity < 1) continue;
+
+    cart.push({ item, quantity });
+    packages.delete(item.id);
+  }
+  return cart;
+}
+
+export function saveCart(cart, environment = globalThis) {
+  try {
+    const storage = environment.localStorage;
+    if (cart.length) {
+      storage.setItem(cartStorageKey, JSON.stringify(cart.map(({ item, quantity }) => ({ id: item.id, quantity }))));
+    } else {
+      storage.removeItem(cartStorageKey);
+    }
+  } catch {
+    // Keep the in-memory cart usable when storage is unavailable.
+  }
 }

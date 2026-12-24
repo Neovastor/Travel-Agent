@@ -1,5 +1,8 @@
 import { packagesByCity } from "./data.js";
-import { addToCart, changeQuantity, checkoutCart, filterPackages, formatBudgetInput, parseBudget, removeFromCart, summarizeCart } from "./travel-logic.js";
+import {
+  addToCart, cartStorageKey, changeQuantity, checkoutCart, filterPackages, formatBudgetInput,
+  loadCart, parseBudget, removeFromCart, saveCart, summarizeCart,
+} from "./travel-logic.js";
 
 const find = (selector) => document.querySelector(selector);
 const rupiah = new Intl.NumberFormat("id-ID");
@@ -20,7 +23,7 @@ const checkoutButton = find("#checkout-button");
 const receipt = find("#receipt");
 const cities = Object.keys(packagesByCity);
 
-let cart = [];
+let cart = loadCart(packagesByCity);
 let lastAddButton;
 
 for (const city of cities) {
@@ -45,9 +48,8 @@ function renderPackage(item) {
   const addButton = card.querySelector(".add-button");
   addButton.setAttribute("aria-label", `Tambah ke Keranjang: ${item.name}`);
   addButton.addEventListener("click", () => {
-    cart = addToCart(cart, item);
     lastAddButton = addButton;
-    renderCart(`${item.name} ditambahkan ke keranjang.`);
+    updateCart(addToCart(cart, item), `${item.name} ditambahkan ke keranjang.`);
   });
   return card;
 }
@@ -103,8 +105,7 @@ function renderCartLine({ item, quantity }, editable) {
     removeButton.setAttribute("aria-label", `Hapus ${item.name}`);
     removeButton.addEventListener("click", () => {
       const index = cart.findIndex((entry) => entry.item.id === item.id);
-      cart = removeFromCart(cart, item.id);
-      renderCart(`${item.name} dihapus dari keranjang.`);
+      updateCart(removeFromCart(cart, item.id), `${item.name} dihapus dari keranjang.`);
       const remaining = cartItems.querySelectorAll(".remove-button");
       (remaining[Math.min(index, remaining.length - 1)] ?? cartSection).focus();
     });
@@ -115,12 +116,18 @@ function renderCartLine({ item, quantity }, editable) {
 }
 
 function updateQuantity(item, delta) {
-  cart = changeQuantity(cart, item.id, delta);
-  const { quantity } = cart.find((entry) => entry.item.id === item.id);
-  renderCart(`${item.name}: ${quantity} paket.`);
+  const nextCart = changeQuantity(cart, item.id, delta);
+  const { quantity } = nextCart.find((entry) => entry.item.id === item.id);
+  updateCart(nextCart, `${item.name}: ${quantity} paket.`);
   const line = cartItems.querySelector(`[data-id="${item.id}"]`);
   const button = line.querySelector(delta < 0 ? ".decrease-button" : ".increase-button");
   (button.disabled ? line.querySelector(".increase-button") : button).focus();
+}
+
+function updateCart(nextCart, message) {
+  cart = nextCart;
+  saveCart(cart);
+  renderCart(message);
 }
 
 function renderCart(message = "") {
@@ -159,12 +166,18 @@ find("#checkout-form").addEventListener("submit", (event) => {
 
   find("#receipt-items").replaceChildren(...order.items.map((line) => renderCartLine(line, false)));
   find("#receipt-total").textContent = formatPrice(order.total);
-  cart = [];
-  renderCart();
+  updateCart([]);
   receipt.showModal();
 });
 receipt.addEventListener("close", () => {
   (lastAddButton?.isConnected ? lastAddButton : results.querySelector(".add-button") ?? find(".reset")).focus();
+});
+
+window.addEventListener("storage", (event) => {
+  if (event.key === cartStorageKey || event.key === null) {
+    cart = loadCart(packagesByCity);
+    renderCart();
+  }
 });
 
 renderResults();
